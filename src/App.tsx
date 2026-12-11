@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { MessageCircle, ShoppingBag, Eye, Store, Sparkles, Phone, ArrowUpRight, Flower, ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { Analytics } from "@vercel/analytics/react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import AnnouncementBar from "./components/AnnouncementBar";
@@ -1118,6 +1119,7 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      <Analytics />
     </div>
   );
 }
