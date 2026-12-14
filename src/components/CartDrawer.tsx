@@ -347,10 +347,23 @@ export default function CartDrawer({
     msg += `* Pincode: ${pincode}\n`;
     msg += `* Complete Address: ${address.trim()}\n\n`;
 
+    const resolveProductImageUrl = (image?: string): string => {
+      const trimmed = image?.trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      if (!origin) return trimmed;
+      return `${origin}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
+    };
+
     msg += `🛒 *Products Ordered*\n`;
     cart.forEach(item => {
+      const imageUrl = resolveProductImageUrl(item.product.image);
       msg += `* ${item.product.title} × ${item.quantity}\n`;
       msg += `  Price: ₹${item.product.price * item.quantity}\n`;
+      if (imageUrl) {
+        msg += `  Product Image: ${imageUrl}\n`;
+      }
     });
     msg += `\n`;
 
@@ -502,8 +515,20 @@ export default function CartDrawer({
 
                       msg += `🛒 *Products Ordered*\n`;
                       cart.forEach(item => {
+                        const trimmed = item.product.image?.trim();
+                        const origin = typeof window !== "undefined" ? window.location.origin : "";
+                        const imageUrl = !trimmed
+                          ? ""
+                          : /^https?:\/\//i.test(trimmed)
+                            ? trimmed
+                            : origin
+                              ? `${origin}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`
+                              : trimmed;
                         msg += `• ${item.product.title} × ${item.quantity}\n`;
                         msg += `  ₹${item.product.price * item.quantity}\n`;
+                        if (imageUrl) {
+                          msg += `  Product Image: ${imageUrl}\n`;
+                        }
                       });
                       msg += `\n`;
 

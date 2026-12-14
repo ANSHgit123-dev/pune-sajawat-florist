@@ -20,6 +20,7 @@ import ProductDetailModal from "./components/ProductDetailModal";
 import ProductDetailPage from "./components/ProductDetailPage";
 import AdminDashboard from "./components/AdminDashboard";
 import { Product, CartItem, CmsSettings, MediaItem } from "./types";
+import { updateSeo, SEO_PROFILES } from "./utils/seo";
 import { PRODUCTS } from "./data";
 import InventoryUpload from "./components/InventoryUpload";
 import CreationsInAction from "./components/CreationsInAction";
@@ -421,6 +422,30 @@ export default function App() {
     }
   }, [currentPath]);
 
+  // ─── DYNAMIC SEO — update title/description/canonical on navigation ───────
+  useEffect(() => {
+    // Skip SEO updates for admin pages
+    if (currentPath === "/admin" || currentPath === "/admin/upload") return;
+
+    if (currentPath.startsWith("/product/")) {
+      // Product page SEO is handled inside ProductDetailPage via its own useEffect
+      return;
+    }
+
+    if (currentPath.startsWith("/category/")) {
+      // Category page
+      const slug = currentPath.replace("/category/", "");
+      const catName = ROUTE_TO_CAT_MAP[`/${slug}`] || selectedCategory;
+      if (catName && catName !== "All") {
+        updateSeo(SEO_PROFILES.category(catName, slug));
+      }
+      return;
+    }
+
+    // Homepage (or any unmatched route falls back to homepage SEO)
+    updateSeo(SEO_PROFILES.homepage());
+  }, [currentPath, selectedCategory]);
+
   // Timer to auto-hide the Add-to-Cart toast
   useEffect(() => {
     if (showToast) {
@@ -727,11 +752,11 @@ export default function App() {
               <div className="inline-block bg-[#82862F] text-white text-[10px] uppercase font-bold tracking-[0.2em] px-3 py-1 mb-2 rounded-sm font-sans">
                 Category Collection
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold font-serif text-slate-900 tracking-tight">
-                {selectedCategory}
-              </h2>
+              <h1 className="text-3xl sm:text-4xl font-bold font-serif text-slate-900 tracking-tight">
+                {selectedCategory} in Pune
+              </h1>
               <p className="text-xs sm:text-sm text-slate-500 max-w-md mt-1 font-sans font-light">
-                Discover our premium selection under {selectedCategory.toLowerCase()}. Handcrafted fresh in Pune.
+                Discover our premium {selectedCategory.toLowerCase()} collection — handcrafted fresh daily in Pune with same-day delivery to Hadapsar, Magarpatta, Kharadi and across Pune.
               </p>
             </div>
           </section>
@@ -888,11 +913,14 @@ export default function App() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 xl:grid-cols-7 gap-4 sm:gap-5 w-full">
                   {Object.entries(categoryProductCounts).map(([catName, count]) => {
+                    const catSlug = CAT_TO_ROUTE_MAP[catName]?.replace("/", "") || catName.toLowerCase().replace(/ /g, "-");
                     return (
-                      <div
+                      <a
                         key={catName}
-                        onClick={() => handleSelectCategory(catName)}
-                        className="p-4 bg-white border border-stone-150 rounded-[20px] shadow-[0_4px_15px_rgba(0,0,0,0.03)] hover:border-[#82862F] hover:bg-[#f6f7e8] cursor-pointer transition-all duration-300 transform hover:-translate-y-1 group flex flex-col items-center justify-center text-center gap-2.5"
+                        href={`/category/${catSlug}`}
+                        onClick={(e) => { e.preventDefault(); handleSelectCategory(catName); }}
+                        className="p-4 bg-white border border-stone-150 rounded-[20px] shadow-[0_4px_15px_rgba(0,0,0,0.03)] hover:border-[#82862F] hover:bg-[#f6f7e8] cursor-pointer transition-all duration-300 transform hover:-translate-y-1 group flex flex-col items-center justify-center text-center gap-2.5 no-underline"
+                        title={`Browse ${catName} — Pune Sajawat Florist`}
                       >
                         <div className="w-12 h-12 rounded-full bg-[#82862F]/10 text-[#82862F] flex items-center justify-center group-hover:bg-[#82862F]/20 transition-all duration-300 transform group-hover:scale-110">
                           {CATEGORY_ICONS[catName] || DEFAULT_CATEGORY_ICON}
@@ -901,7 +929,7 @@ export default function App() {
                           <h4 className="text-xs sm:text-sm font-semibold text-stone-900 group-hover:text-[#82862F] transition-colors line-clamp-1">{catName}</h4>
                           <span className="text-[10px] sm:text-xs text-stone-400 font-medium block mt-0.5">({count} {count === 1 ? 'Design' : 'Designs'})</span>
                         </div>
-                      </div>
+                      </a>
                     );
                   })}
                 </div>
@@ -930,7 +958,7 @@ export default function App() {
       )}
 
       {/* Elegant Copyright Footer */}
-      <Footer />
+      <Footer onNavigate={navigateTo} />
 
       {/* Sliding Checkout/Cart Drawer */}
       <CartDrawer

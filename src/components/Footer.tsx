@@ -1,7 +1,11 @@
 import React from "react";
 import { Flower, Instagram, MessageCircle, MapPin, Heart, ArrowUp, Phone } from "lucide-react";
 
-export default function Footer() {
+interface FooterProps {
+  onNavigate?: (path: string) => void;
+}
+
+export default function Footer({ onNavigate }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   const handleScrollToTop = () => {
@@ -82,24 +86,35 @@ export default function Footer() {
             <h5 className="text-white font-mono uppercase text-xs tracking-widest font-bold">
               Gifting Categories
             </h5>
-            <div className="flex flex-col gap-2.5 text-xs text-stone-400 font-medium">
+            <nav className="flex flex-col gap-2.5 text-xs text-stone-400 font-medium" aria-label="Product categories">
               {[
-                { name: "Sajawat Signature Roses", cat: "Roses" },
-                { name: "Luxury Lilies & Car Bouquet", cat: "Bouquets" },
-                { name: "Wedding Arch Decorations", cat: "Weddings" },
-                { name: "Wedding Car Drapes Setup", cat: "Cars" },
-                { name: "Self-Watering Indoor Foliage", cat: "Plants" },
-                { name: "Fresh Baked Birthday Cakes", cat: "Cakes" }
+                { name: "Signature Rose Bouquets", href: "/category/rose-bouquets" },
+                { name: "Luxury Lilies & Mixed Bouquets", href: "/category/bouquets" },
+                { name: "Birthday Bouquets", href: "/category/birthday-bouquets" },
+                { name: "Anniversary Bouquets", href: "/category/anniversary-bouquets" },
+                { name: "Gift Hampers", href: "/category/gift-hampers" },
+                { name: "Wedding Decorations", href: "/category/wedding" },
+                { name: "Indoor Plants", href: "/category/indoor-plants" },
+                { name: "Birthday Cakes", href: "/category/cakes" }
               ].map((item, idx) => (
-                <button
+                <a
                   key={idx}
-                  onClick={() => handleQuickScroll("categories-section")}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onNavigate) {
+                      onNavigate(item.href);
+                    } else {
+                      window.history.pushState({}, "", item.href);
+                      window.dispatchEvent(new PopStateEvent("popstate"));
+                    }
+                  }}
                   className="text-left hover:text-[#82862F] hover:underline transition-colors block"
                 >
                   {item.name}
-                </button>
+                </a>
               ))}
-            </div>
+            </nav>
           </div>
 
           {/* Column 3: Pune locations list */}
@@ -107,17 +122,36 @@ export default function Footer() {
             <h5 className="text-white font-mono uppercase text-xs tracking-widest font-bold">
               Pune Delivery Areas
             </h5>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs text-stone-400">
-              {["Kharadi", "Viman Nagar", "Kalyani Nagar", "Hadapsar", "Koregaon Park", "Baner", "Hinjawadi", "Aundh", "Magarpatta", "Camp"].map((area, idx) => (
-                <button
+            <nav className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs text-stone-400" aria-label="Delivery areas">
+              {[
+                { name: "Kharadi", href: "/" },
+                { name: "Viman Nagar", href: "/" },
+                { name: "Kalyani Nagar", href: "/" },
+                { name: "Hadapsar", href: "/" },
+                { name: "Koregaon Park", href: "/" },
+                { name: "Baner", href: "/" },
+                { name: "Hinjawadi", href: "/" },
+                { name: "Aundh", href: "/" },
+                { name: "Magarpatta", href: "/" },
+                { name: "Camp", href: "/" }
+              ].map((area, idx) => (
+                <a
                   key={idx}
-                  onClick={() => handleQuickScroll("hero")}
+                  href={area.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onNavigate) {
+                      onNavigate("/");
+                    } else {
+                      handleQuickScroll("hero");
+                    }
+                  }}
                   className="text-left hover:text-[#82862F] hover:underline transition-colors block"
                 >
-                  ⚜️ {area}
-                </button>
+                  ⚜️ {area.name}
+                </a>
               ))}
-            </div>
+            </nav>
           </div>
 
           {/* Column 4: Timings & Rapid Call details */}

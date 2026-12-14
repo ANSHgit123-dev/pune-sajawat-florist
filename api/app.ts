@@ -625,9 +625,56 @@ app.get("/api/products", async (req, res) => {
 
     return res.status(500).json({
       error: "Failed to read products database",
-      details: err
+      details: process.env.NODE_ENV === "production" ? undefined : (err?.message || "Internal database error")
     });
   }
+});
+
+// ==========================================
+// DYNAMIC XML SITEMAP (Real published products from Supabase)
+// ==========================================
+app.get(["/sitemap.xml", "/api/sitemap.xml"], async (_req, res) => {
+  const DOMAIN = "https://punesajawatflorist.com";
+  const staticCategories = [
+    { path: "/category/rose-bouquets", priority: "0.8", freq: "daily" },
+    { path: "/category/bouquets", priority: "0.8", freq: "daily" },
+    { path: "/category/birthday-bouquets", priority: "0.8", freq: "daily" },
+    { path: "/category/anniversary-bouquets", priority: "0.8", freq: "daily" },
+    { path: "/category/gift-hampers", priority: "0.8", freq: "daily" },
+    { path: "/category/wedding", priority: "0.8", freq: "daily" },
+    { path: "/category/indoor-plants", priority: "0.8", freq: "daily" },
+    { path: "/category/cakes", priority: "0.8", freq: "daily" },
+  ];
+
+  const today = new Date().toISOString().split("T")[0];
+  let productUrls = "";
+
+  try {
+    const { data: products, error } = await supabase
+      .from("products")
+      .select("id, last_modified, created_at, is_enabled, is_hidden")
+      .order("created_at", { ascending: false });
+
+    if (!error && Array.isArray(products)) {
+      const published = products.filter(p => p.is_enabled !== false && p.is_hidden !== true && p.id);
+      productUrls = published.map(p => {
+        const rawDate = p.last_modified || p.created_at;
+        const lastmod = rawDate ? new Date(rawDate).toISOString().split("T")[0] : today;
+        const safeId = encodeURIComponent(p.id);
+        return `  <url>\n    <loc>${DOMAIN}/product/${safeId}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`;
+      }).join("\n");
+    }
+  } catch (err) {
+    console.error("Failed to query dynamic products for sitemap:", err);
+  }
+
+  const categoryUrls = staticCategories.map(cat => `  <url>\n    <loc>${DOMAIN}${cat.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${cat.freq}</changefreq>\n    <priority>${cat.priority}</priority>\n  </url>`).join("\n");
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <!-- Homepage -->\n  <url>\n    <loc>${DOMAIN}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n\n  <!-- Category Landing Pages -->\n${categoryUrls}\n\n  <!-- Real Published Products -->\n${productUrls}\n</urlset>\n`;
+
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400");
+  res.send(xml);
 });
 
 // API retrieve CMS settings
@@ -1123,8 +1170,8 @@ app.post("/api/products/reset", requireSessionWithCsrf, async (req, res) => {
   }
 });
 
-// Endpoint to verify physical file existence inside Storage
-app.get("/api/check-file", async (req, res) => {
+// Endpoint to verify physical file existence inside Storage (authenticated admin only)
+app.get("/api/check-file", requireSession, async (req, res) => {
   try {
     const relativePath = req.query.path as string;
     if (!relativePath) {

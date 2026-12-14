@@ -177,7 +177,7 @@ export default function Hero({ onExploreProducts, cmsSettings, products, heroMed
                         ) : (
                           <img
                             src={media.url}
-                            alt={`Hero Slide ${idx}`}
+                            alt={`Pune Sajawat Florist — fresh flower arrangement and bouquet showcase, slide ${idx + 1}`}
                             className="w-full h-full object-cover object-center"
                             referrerPolicy="no-referrer"
                           />

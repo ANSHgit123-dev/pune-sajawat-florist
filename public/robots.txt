@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
 
-Sitemap: https://punesajawatflorist.example.com/sitemap.xml
+Sitemap: https://punesajawatflorist.com/sitemap.xml

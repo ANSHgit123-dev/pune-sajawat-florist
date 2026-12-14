@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Product, Addon } from "../types";
 import { PRODUCTS, ADDONS, PUNE_AREAS } from "../data";
 import { getDeliverySettings } from "../utils/deliverySettings";
+import { updateSeo, SEO_PROFILES } from "../utils/seo";
 import ProductCard from "./ProductCard";
 
 interface ProductDetailPageProps {
@@ -93,6 +94,19 @@ export default function ProductDetailPage({
     setPincode("411028");
     setRecipientName("");
   }, [product]);
+
+  // ─── Dynamic SEO for product page ──────────────────────────────────────
+  useEffect(() => {
+    updateSeo(
+      SEO_PROFILES.product(
+        product.title || product.name || "Flower Arrangement",
+        product.category,
+        product.shortDescription || product.description,
+        product.id,
+        product.image
+      )
+    );
+  }, [product.id]);
 
   // Redirect out of same day delivery if it becomes hidden after 8 PM
   useEffect(() => {
@@ -386,9 +400,9 @@ export default function ProductDetailPage({
               <span className="text-[10px] uppercase tracking-widest text-[#82862F] font-bold block">
                 {product.category}
               </span>
-              <h2 className="text-2xl font-bold font-serif text-stone-900 tracking-tight leading-tight">
+              <h1 className="text-2xl font-bold font-serif text-stone-900 tracking-tight leading-tight">
                 {product.title}
-              </h2>
+              </h1>
 
               {/* Reviews Star count row */}
               <div className="flex items-center gap-2 text-xs font-medium text-stone-600">

@@ -10,11 +10,13 @@ interface ProductCardProps {
   onSelectProduct?: (product: Product) => void;
   onQuickView?: (product: Product) => void;
   hideStatusBadges?: boolean;
+  href?: string; // canonical URL for SEO crawlability
 }
 
-export default function ProductCard({ product, onAddToCart, onOpenCart, onSelectProduct, onQuickView, hideStatusBadges }: ProductCardProps): React.JSX.Element {
+export default function ProductCard({ product, onAddToCart, onOpenCart, onSelectProduct, onQuickView, hideStatusBadges, href }: ProductCardProps): React.JSX.Element {
   const percentOff = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
   const isOutOfStock = product.quantity !== undefined && product.quantity <= 0;
+  const productUrl = href || `/product/${product.id}`;
 
   const handleInstantWhatsApp = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -47,10 +49,12 @@ export default function ProductCard({ product, onAddToCart, onOpenCart, onSelect
   };
 
   return (
-    <div 
-      onClick={() => onSelectProduct?.(product)}
-      className="bg-white rounded-3xl border border-slate-100 hover:border-rose-300 hover:shadow-xl hover:scale-[1.03] transition-all duration-350 flex flex-col justify-between overflow-hidden group h-full cursor-pointer"
+    <a
+      href={productUrl}
+      onClick={(e) => { e.preventDefault(); onSelectProduct?.(product); }}
+      className="bg-white rounded-3xl border border-slate-100 hover:border-rose-300 hover:shadow-xl hover:scale-[1.03] transition-all duration-350 flex flex-col justify-between overflow-hidden group h-full cursor-pointer no-underline"
       id={`product-card-${product.id}`}
+      aria-label={`View ${product.title || product.name} — ₹${product.price}`}
     >
       {/* Product Image and Badges */}
       <div className="relative w-full h-[280px] bg-white overflow-hidden shrink-0 rounded-t-3xl">
@@ -183,6 +187,6 @@ export default function ProductCard({ product, onAddToCart, onOpenCart, onSelect
           </div>
         </div>
       </div>
-    </div>
+    </a>
   );
 }
