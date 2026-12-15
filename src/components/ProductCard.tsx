@@ -19,6 +19,7 @@ export default function ProductCard({ product, onAddToCart, onOpenCart, onSelect
   const productUrl = href || `/product/${product.id}`;
 
   const handleInstantWhatsApp = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (isOutOfStock) return;
     
@@ -34,12 +35,14 @@ export default function ProductCard({ product, onAddToCart, onOpenCart, onSelect
   };
 
   const handleQueueCart = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (isOutOfStock) return;
     onAddToCart(product);
   };
 
   const handleQuickViewTrigger = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (onQuickView) {
       onQuickView(product);
@@ -159,6 +162,7 @@ export default function ProductCard({ product, onAddToCart, onOpenCart, onSelect
           <div className="pt-1">
             {isOutOfStock ? (
               <button
+                type="button"
                 disabled
                 className="w-full py-2 bg-stone-100 text-stone-400 font-extrabold text-[10px] uppercase tracking-wider rounded-sm flex items-center justify-center gap-1 cursor-not-allowed select-none border border-stone-200"
               >
@@ -167,6 +171,7 @@ export default function ProductCard({ product, onAddToCart, onOpenCart, onSelect
             ) : (
               <div className="grid grid-cols-2 gap-2" id="card-action-btn-group">
                 <button
+                  type="button"
                   onClick={handleQuickViewTrigger}
                   className="py-2 px-2 border border-[#82862F] text-[#82862F] bg-white hover:bg-[#F9FAEE] rounded-sm font-extrabold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   title="View details"
@@ -176,6 +181,7 @@ export default function ProductCard({ product, onAddToCart, onOpenCart, onSelect
                   <span>View Details</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleQueueCart}
                   className="py-2 px-2 bg-[#82862F] hover:bg-[#6C7026] text-white font-extrabold text-[10px] uppercase tracking-wider rounded-sm flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-sm"
                   id={`quick-add-to-cart-btn-${product.id}`}
